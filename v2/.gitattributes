@@ -1,5 +1,10 @@
-# The initial standalone page ships these small media files directly in Git.
+# The original 2.0 page and blog assets are stored directly in Git.
 # Additional media inherits the site's usual Git LFS rules.
 assets/logo.png -filter -diff -merge -text
 assets/oxford.png -filter -diff -merge -text
 assets/videos/pottery-studio.mp4 -filter -diff -merge -text
+blog/assets/videos/neighborhood-cafe.jpg -filter -diff -merge -text
+blog/assets/videos/neighborhood-cafe.mp4 -filter -diff -merge -text
+blog/assets/videos/newman-cafeteria.jpg -filter -diff -merge -text
+blog/assets/videos/newman-cafeteria.mp4 -filter -diff -merge -text
+blog/assets/videos/pottery-studio.jpg -filter -diff -merge -text

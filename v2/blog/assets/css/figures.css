@@ -1,0 +1,118 @@
+/* Figures in the LiteReality-Agent 2.0 article. */
+.scene-figure {
+  --ink: #23384b;
+  --mid: #81a6bf;
+  --light: #dbeaf2;
+  --motion: #bb510d;
+  --paper: #fff;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: .375rem;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.figure-links a { display: inline-block; }
+figure[id], #scene-graph, #support-tree { scroll-margin-top: 1.5rem; }
+.plate-heading {
+  font: 400 clamp(1.3rem, 3vw, 1.65rem)/1.25 Georgia, serif;
+  padding: 1.3rem 1.4rem 1rem;
+}
+.architecture, .input-grid, .tool-guide { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 15px; }
+.architecture {
+  text-align: center;
+  padding: 0 1.5rem 1.2rem;
+  --line: #6990a5;
+}
+.architecture .plate-heading { padding-inline: 0; }
+.architecture b, .tool-guide b, .input-grid strong { display: block; margin-bottom: .15rem; font-weight: 650; }
+.lead-agent, .assembly {
+  width: min(100%, 31rem);
+  padding: .75rem;
+  margin: 0 auto;
+  background: #173543;
+  color: white;
+  border-radius: .4rem;
+}
+.fork { position: relative; height: 2.6rem; width: 66.666%; margin: auto; }
+.fork::before, .fork::after { content: ""; position: absolute; top: 0; left: 50%; height: 100%; border-left: 1.5px solid var(--line); }
+.fork::after { inset: 45% 0 0; border: 1.5px solid var(--line); border-bottom: 0; border-radius: 7px 7px 0 0; height: auto; }
+.fork.join { transform: rotate(180deg); }
+.parallel { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.parallel > div { margin-inline: 4%; padding: .55rem .15rem .8rem; background: #f0f6f9; border-radius: .4rem; }
+.parallel svg, .tool-guide svg { display: block; fill: none; stroke: #193e51; stroke-width: 2; stroke-linejoin: round; }
+.parallel svg { margin: 0 auto .35rem; width: min(95%, 6.5rem); }
+.assembly { width: 100%; background: #deecf4; color: var(--ink); }
+.check-loop { display: grid; grid-template-columns: 1fr 19% 1fr; padding-top: 1.8rem; position: relative; }
+.check-loop::before, .check-loop::after {
+  content: "↓"; position: absolute; left: 20.25%; transform: translateX(-50%); top: 0;
+  font-size: 1.3rem; line-height: 1.8rem;
+}
+.check-loop::after { top: 100%; }
+.check-loop > div { padding: .8rem; display: grid; align-content: center; border-radius: .4rem; }
+.checks { background: #edf5ef; }
+.repairs { background: #fff3db; }
+.check-loop svg { width: 100%; align-self: center; fill: #92401b; font: 16px Arial, sans-serif; text-anchor: middle; }
+.output { padding: .8rem; margin-top: 1.8rem; background: #edf5ef; color: #235844; border-radius: .4rem; }
+.output b { display: inline; }
+.input-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: #dee6e8; border-top: 1px solid #dee6e8; border-radius: 0 0 .35rem .35rem; overflow: hidden; }
+.input-grid > div { background: white; padding: 1rem 1.15rem 1.2rem; }
+.input-grid img { width: 100%; height: auto; margin-bottom: .65rem; }
+.tool-guide details { border-top: 1px solid #dae2e6; }
+.tool-guide summary { list-style: none; display: grid; align-items: center; grid-template-columns: 15% 1fr 1.2rem; gap: 1rem; padding: .8rem 1.2rem; cursor: pointer; }
+.tool-guide summary::-webkit-details-marker { display: none; }
+.tool-guide summary::after { content: "+"; font-size: 1.4rem; }
+.tool-guide details[open] summary::after { content: "−"; }
+.tool-guide summary:hover, .tool-guide details[open] { background: #f1f6f8; }
+.tool-guide circle { fill: var(--tag); }
+.tool-guide svg { width: 100%; max-width: 88px; }
+.prose .tool-guide p { margin: 0; padding: 0 6% 1rem calc(15% + 1.85rem); color: #435c68; }
+@media (max-width: 620px) {
+  .input-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .architecture, .tool-guide, .input-grid { font-size: 14px; }
+  .input-grid > div, .tool-guide summary { padding: .8rem; }
+  .tool-guide summary { gap: .6rem; }
+  .prose .tool-guide p { padding: 0 .8rem 1rem; }
+  .architecture { padding-inline: .45rem; }
+  .parallel > div { margin-inline: 2%; font-size: 12px; }
+  .check-loop { grid-template-columns: 1fr 23% 1fr; font-size: 13px; }
+  .check-loop > div { padding: .6rem .25rem; }
+  .check-loop text { font-size: 18px; }
+  .output b { display: block; }
+  .output span { display: none; }
+}
+.physics-plate {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 1px;
+  overflow: hidden;
+  background: #d9e2e7;
+}
+.physics-plate > div { padding: .75rem .85rem 1.1rem; background: var(--paper); }
+.physics-plate strong { display: block; margin: .4rem 0 .25rem; }
+.physics-plate svg {
+  display: block;
+  width: 100%;
+  max-width: 176px;
+  margin: auto;
+  stroke: var(--ink);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.physics-plate .face { fill: var(--light); }
+.physics-plate .shade { fill: var(--mid); }
+.physics-plate .motion { stroke: var(--motion); stroke-width: 2.5; }
+.physics-plate .guide { stroke: #7993a6; stroke-width: 1.4; stroke-dasharray: 4 4; }
+.physics-plate .fine { stroke-width: 1.1; }
+.physics-plate .highlight { fill: var(--tag); }
+
+@media (max-width: 700px) {
+  .physics-plate { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 580px) {
+  .physics-plate { font-size: 12px; }
+
+}
