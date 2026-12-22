@@ -8,3 +8,7 @@ blog/assets/videos/neighborhood-cafe.mp4 -filter -diff -merge -text
 blog/assets/videos/newman-cafeteria.jpg -filter -diff -merge -text
 blog/assets/videos/newman-cafeteria.mp4 -filter -diff -merge -text
 blog/assets/videos/pottery-studio.jpg -filter -diff -merge -text
+assets/videos/fireplace-gs-reveal.mp4 -filter -diff -merge -text
+assets/videos/hallway-to-dining-room.mp4 -filter -diff -merge -text
+assets/videos/leighton-house.mp4 -filter -diff -merge -text
+assets/videos/toolkit.mp4 -filter -diff -merge -text

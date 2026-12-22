@@ -388,7 +388,11 @@
     const slotNumber = n => String(n).padStart(2, '0');
     // Add future clips by slot number with a title and a local src. Unassigned slots stay empty.
     const clips = {
-      1: { title: player.getAttribute('aria-label'), src: player.getAttribute('src') }
+      1: { title: player.getAttribute('aria-label'), src: player.getAttribute('src') },
+      2: { title: 'Fireplace', src: 'assets/videos/fireplace-gs-reveal.mp4' },
+      3: { title: 'Hallway to Dining Room', src: 'assets/videos/hallway-to-dining-room.mp4' },
+      4: { title: 'Leighton House', src: 'assets/videos/leighton-house.mp4' },
+      5: { title: 'Toolkit', src: 'assets/videos/toolkit.mp4' }
     };
     const missing = Array.from({length: slotCount}, (_, i) => i + 1).filter(n => !clips[n]);
     if (missing.length) {
