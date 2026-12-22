@@ -40,8 +40,9 @@
         <a href="#inputs">Inputs</a>
         <a href="#relations">Scene graph and support tree</a>
         <a href="#physics-modes">Physical models</a>
-        <a href="#physics-simulation">Physics simulation</a>
-        <a href="#verification-and-refinement">Verification</a>
+        <a href="#physics-simulation">RoboSimStudio recipes</a>
+        <a href="#physics-verification">Three layers of physics verification</a>
+        <a href="#verification-and-refinement">Repair and refinement</a>
       </dd>
     </dl>
 
@@ -56,7 +57,10 @@
       <p>
         Built on OpenUSD, Newton and NVIDIA Isaac Sim, it supports rigid bodies,
         articulated objects, soft bodies, cables, fibers and cloth.
-        Fluid support is under development.
+        Fluid support is under development. We follow
+        <a href="#physics-simulation">RoboSimStudio’s best practices for physics setup</a>
+        and test each reconstructed scene with
+        <a href="#physics-verification">three layers of verification</a>.
       </p>
       <p>
         Our goal is to provide open-source infrastructure for reliable
@@ -506,38 +510,50 @@
       </table>
     </div>
 
-    <h3 id="physics-simulation">5. How We Choose and Test the Physics</h3>
+    <h3 id="physics-simulation">5. Physics Setup with RoboSimStudio</h3>
 
     <p>
-      Take a wired mouse on a desk. The mouse should slide, its cable should
-      bend, and pulling the cable taut should move the mouse. A photograph
-      tells us where the cable goes. It gives us little evidence about its
-      stiffness or the friction under the mouse.
+      We follow <a href="https://github.com/robosimstudio/robosimstudio"><strong>RoboSimStudio</strong></a>’s
+      best practices for setting up multi-physics simulations. We start with
+      its solver configurations and test which <strong>simulation recipes</strong>
+      work best for each combination of objects. A recipe specifies which
+      solver handles each object, how often it steps and how the solvers
+      exchange forces.
     </p>
 
     <p>
-      We describe the bodies, joints and attachments in OpenUSD. We then use
-      RoboSimStudio to select a <strong>solver recipe</strong> for the combination
-      of objects in the scene. In Newton, a rigid scene with drawers can use
-      MuJoCo. When cables or cloth are present, we can couple MuJoCo for the
-      joints with a Vertex Block Descent (VBD) solver for the flexible parts.
-      A recipe gives us starting parameters. Calibrating them to a particular
-      mouse would require measurements of how it moves under a known pull.
+      For example, we can use MuJoCo in Newton for a cabinet and its sliding
+      drawers. Add a wired mouse, and we use Vertex Block Descent (VBD) for
+      the cable so it can bend as the mouse moves.
+    </p>
+
+    <p>
+      We compared two recipes by dropping an 80&nbsp;g weight onto foam.
+      On the stiffest sample (52&nbsp;kPa), the weight kept bouncing with
+      the original recipe, which exchanged forces between MuJoCo and
+      SuperDex at 250&nbsp;Hz. The revised 500&nbsp;Hz recipe passed our
+      stability checks on all three foam samples.
+    </p>
+
+    <h4 id="physics-verification">Three layers of physics verification</h4>
+    <p>
+      A recipe that works for one object can still fail in a crowded room.
+      LiteReality therefore checks the assembled scene in three stages.
     </p>
 
     <ol class="physics-checks" aria-label="Three layers of physics verification">
       <li>
-        <strong>Before motion</strong>
+        <strong>Structural checks</strong>
         Check collider fit, mass and inertia. Trace each object's support
         or attachment back to the room and check for initial overlaps.
       </li>
       <li>
-        <strong>Under gravity</strong>
+        <strong>Gravity test</strong>
         Run the scene for five seconds. Flag rigid bodies that move over
         5&nbsp;cm or turn over 10°, and sampled penetrations deeper than 2&nbsp;mm.
       </li>
       <li>
-        <strong>Under load</strong>
+        <strong>Shake test</strong>
         Restart from the original pose. Shake the room horizontally for
         two seconds at up to 0.3&nbsp;g, then let it settle for one second.
         Check contacts, attachments and residual motion.
