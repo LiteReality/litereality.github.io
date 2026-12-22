@@ -92,16 +92,17 @@
     .authors a:hover, .authors a:focus-visible { color: var(--blue-2); text-decoration-color: currentColor }
     .authors sup, .affiliations sup { font: 600 11px/1 var(--mono); color: var(--blue-2) }
     .authors sup { margin-left: 2px }
-    .affiliations > span { display: inline-flex; align-items: flex-start; gap: 5px }
-    .affiliations sup { margin-top: -3px }
+    .affiliations > span { white-space: nowrap }
+    .affiliations sup { margin-right: 2px }
     .affiliations {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: clamp(25px, 4vw, 42px);
-      margin-top: 26px;
+      gap: 6px 24px;
+      margin-top: 18px;
+      color: var(--ink-2);
+      font: 13px/1.6 var(--mono);
     }
-    .roblox { display: flex; align-items: center; gap: 7px; font-size: 22px; font-weight: 700; letter-spacing: -.04em }
     .resources {
       display: flex;
       flex-wrap: wrap;
@@ -236,8 +237,6 @@
       .hero { padding-top: 100px }
       h1 { font-size: min(36px, 11vw) }
       .wrap { padding: 0 16px }
-      .affiliations { display: grid; grid-template-columns: auto auto; justify-items: center; gap: 22px 16px }
-      .affiliations > span:first-child img { width: min(154px, 43vw) }
       section { padding: 32px 0 }
       .summary p { font-size: 16px }
     }
@@ -276,10 +275,10 @@
         <li><a href="https://yiconghong.github.io/" target="_blank" rel="noopener noreferrer">Yicong Hong</a><sup aria-label="Roblox">4</sup></li>
       </ul>
       <div class="affiliations" role="group" aria-label="Affiliations">
-        <span><sup>1</sup><img src="assets/cambridge.svg" width="154" alt="University of Cambridge"></span>
-        <span><sup>2</sup><img src="assets/oxford.png" width="66" height="66" alt="University of Oxford"></span>
-        <span><sup>3</sup><img src="assets/meta.svg" width="100" alt="Meta"></span>
-        <span><sup>4</sup><span class="roblox"><img src="assets/roblox.svg" width="24" height="24" alt="">Roblox</span></span>
+        <span><sup>1</sup>University of Cambridge</span>
+        <span><sup>2</sup>University of Oxford</span>
+        <span><sup>3</sup>Meta</span>
+        <span><sup>4</sup>Roblox</span>
       </div>
       <div class="resources" role="group" aria-label="Project resources" aria-describedby="resource-note">
         <a href="https://github.com/LiteReality/LiteReality-Agent/" target="_blank" rel="noopener noreferrer" title="LiteReality-Agent on GitHub">
