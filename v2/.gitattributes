@@ -12,3 +12,8 @@ assets/videos/fireplace-gs-reveal.mp4 -filter -diff -merge -text
 assets/videos/hallway-to-dining-room.mp4 -filter -diff -merge -text
 assets/videos/leighton-house.mp4 -filter -diff -merge -text
 assets/videos/toolkit.mp4 -filter -diff -merge -text
+assets/thumbs/fireplace-gs-reveal.jpg -filter -diff -merge -text
+assets/thumbs/hallway-to-dining-room.jpg -filter -diff -merge -text
+assets/thumbs/leighton-house.jpg -filter -diff -merge -text
+assets/thumbs/pottery-studio.jpg -filter -diff -merge -text
+assets/thumbs/toolkit.jpg -filter -diff -merge -text

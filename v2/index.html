@@ -172,37 +172,50 @@
     video { width: 100%; height: 100%; object-fit: contain }
     #empty { text-align: center; color: #ccc; margin: 0 }
     #empty strong { display: block; color: #fff; font-size: 20px; margin-bottom: 4px }
-    .selector {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .clip-info { display: grid; gap: 3px }
+    .selector { margin-top: 16px }
+    .clip-info { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
     #clip-title { font: 600 16px/1.35 var(--sans); letter-spacing: -.02em }
     #slot-note { font-size: 12px; color: var(--ink-2) }
     #slots {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: clamp(5px, 1vw, 10px);
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(6px, 1.2vw, 12px);
+      margin-top: 12px;
     }
     #slots button {
-      display: grid;
-      place-items: center;
-      width: clamp(34px, 5.5vw, 42px);
-      aspect-ratio: 1;
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 9;
       padding: 0;
-      background: #fff;
-      color: var(--blue-2);
-      border: 1px solid currentColor;
-      border-radius: 50%;
-      font: 500 13px var(--mono);
+      overflow: hidden;
+      background: #111;
+      border: 0;
+      border-radius: 8px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       cursor: pointer;
+      text-align: left;
     }
-    #slots .placeholder { border-color: #d8dadd; color: var(--ink-2); background: transparent }
-    #slots button:hover { border-color: var(--blue-2); color: var(--blue-2); background: #fff }
-    #slots button[aria-pressed="true"] { color: white; background: var(--ink); border-color: var(--ink) }
+    #slots img { width: 100%; height: 100%; object-fit: cover; opacity: .72; transition: opacity .15s }
+    #slots .label {
+      position: absolute;
+      inset: auto 0 0;
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      padding: 14px 8px 6px;
+      color: #fff;
+      font: 600 12px/1.2 var(--sans);
+      background: linear-gradient(transparent, rgb(0 0 0 / .65));
+      white-space: nowrap;
+    }
+    #slots .num { flex: none; color: #7cc6ff; font: 500 11px var(--mono) }
+    #slots .title { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+    #slots .placeholder { background: transparent; border: 1px dashed #c9cccf }
+    #slots .placeholder .label { inset: 0; justify-content: center; align-items: center; padding: 0; background: none; color: var(--ink-2) }
+    #slots .placeholder .num { color: inherit }
+    #slots button:hover img, #slots button[aria-pressed="true"] img { opacity: 1 }
+    #slots button[aria-pressed="true"] { outline-color: var(--blue-2) }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
     #how a { color: var(--blue-2); text-underline-offset: 3px }
     .summary p { margin: 0; color: var(--ink-2); font-size: 17px; text-wrap: pretty }
@@ -241,16 +254,12 @@
       .summary p { font-size: 16px }
     }
     @media (max-width: 600px) {
-      .selector { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px }
-      .clip-info { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap }
-      #slots { justify-items: center }
-      #slots button { width: min(100%, 42px); font-size: 12px }
+      .selector { margin-top: 14px }
+      #slots .title { display: none }
+      #slots .label { padding: 10px 5px 4px }
     }
     @media (max-width: 490px) {
       .resources { display: grid; grid-template-columns: repeat(2, 1fr); max-width: 272px }
-    }
-    @media (max-width: 375px) {
-      #slots { grid-template-columns: repeat(5, 1fr); gap: 8px }
     }
   </style>
 </head>
@@ -387,11 +396,11 @@
     const slotNumber = n => String(n).padStart(2, '0');
     // Add future clips by slot number with a title and a local src. Unassigned slots stay empty.
     const clips = {
-      1: { title: player.getAttribute('aria-label'), src: player.getAttribute('src') },
-      2: { title: 'Fireplace', src: 'assets/videos/fireplace-gs-reveal.mp4' },
-      3: { title: 'Hallway to Dining Room', src: 'assets/videos/hallway-to-dining-room.mp4' },
-      4: { title: 'Leighton House', src: 'assets/videos/leighton-house.mp4' },
-      5: { title: 'Toolkit', src: 'assets/videos/toolkit.mp4' }
+      1: { title: player.getAttribute('aria-label'), src: player.getAttribute('src'), thumb: 'assets/thumbs/pottery-studio.jpg' },
+      2: { title: 'Fireplace', src: 'assets/videos/fireplace-gs-reveal.mp4', thumb: 'assets/thumbs/fireplace-gs-reveal.jpg' },
+      3: { title: 'Hallway to Dining Room', src: 'assets/videos/hallway-to-dining-room.mp4', thumb: 'assets/thumbs/hallway-to-dining-room.jpg' },
+      4: { title: 'Leighton House', src: 'assets/videos/leighton-house.mp4', thumb: 'assets/thumbs/leighton-house.jpg' },
+      5: { title: 'Toolkit', src: 'assets/videos/toolkit.mp4', thumb: 'assets/thumbs/toolkit.jpg' }
     };
     const missing = Array.from({length: slotCount}, (_, i) => i + 1).filter(n => !clips[n]);
     if (missing.length) {
@@ -431,9 +440,28 @@
       button.setAttribute('aria-controls', 'stage');
       button.setAttribute('aria-pressed', number === 1);
       button.classList.toggle('placeholder', !clips[number]);
-      button.textContent = slotNumber(number);
       button.title = clips[number]?.title ?? 'Placeholder';
-      button.setAttribute('aria-label', button.textContent + ' ' + button.title);
+      if (clips[number]?.thumb) {
+        const thumb = document.createElement('img');
+        thumb.src = clips[number].thumb;
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        button.append(thumb);
+      }
+      const label = document.createElement('span');
+      label.className = 'label';
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = slotNumber(number);
+      label.append(num);
+      if (clips[number]) {
+        const title = document.createElement('span');
+        title.className = 'title';
+        title.textContent = clips[number].title;
+        label.append(title);
+      }
+      button.append(label);
+      button.setAttribute('aria-label', slotNumber(number) + ' ' + button.title);
       button.addEventListener('click', () => {
         if (button.getAttribute('aria-pressed') !== 'true') selectSlot(number);
       });
