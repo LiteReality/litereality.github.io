@@ -838,3 +838,33 @@ html.lb-open, html.lb-open body { overflow: hidden; }
   .prose ol.bib { font-size: 8.5pt; }
   .prose mark { background: none; box-shadow: none; font-weight: 600; }
 }
+
+/* Physics verification, in reading order on narrow screens. */
+.prose .physics-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin: 1.5rem 0;
+  gap: 1px;
+  border: 1px solid var(--rule);
+  border-radius: .375rem;
+  overflow: hidden;
+  background: var(--rule);
+  list-style: none;
+  counter-reset: layer;
+}
+.physics-checks li {
+  margin: 0;
+  padding: 1.1rem;
+  background: var(--bg-sunken);
+  font-size: .91rem;
+  counter-increment: layer;
+}
+.physics-checks li::before {
+  content: counter(layer, decimal-leading-zero);
+  font: .8rem var(--font-mono);
+  background: var(--tag);
+  color: var(--tag-fg);
+  padding: .12rem .36rem;
+  border-radius: .2rem;
+}
+.physics-checks strong { display: block; margin: .7rem 0 .25rem; font-size: 1rem; }

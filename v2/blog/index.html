@@ -9,7 +9,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="LiteReality 2.0: Towards Agentic Simulation">
 
-  <link rel="stylesheet" href="assets/css/blog.css?v=8">
+  <link rel="stylesheet" href="assets/css/blog.css?v=9">
   <link rel="stylesheet" href="assets/css/figures.css?v=2">
 </head>
 
@@ -34,12 +34,14 @@
         </p>
       </dd>
 
-      <dt>Figures</dt>
+      <dt>Explore</dt>
       <dd class="figure-links">
         <a href="#multi-agent">Architecture</a>
         <a href="#inputs">Inputs</a>
         <a href="#relations">Scene graph and support tree</a>
-        <a href="#physics-modes">Physics</a>
+        <a href="#physics-modes">Physical models</a>
+        <a href="#physics-simulation">Physics simulation</a>
+        <a href="#verification-and-refinement">Verification</a>
       </dd>
     </dl>
 
@@ -504,9 +506,51 @@
       </table>
     </div>
 
+    <h3 id="physics-simulation">5. How We Choose and Test the Physics</h3>
+
     <p>
-      Each physical representation requires appropriate material properties,
-      collision geometry, constraints and solver configurations.
+      Take a wired mouse on a desk. The mouse should slide, its cable should
+      bend, and pulling the cable taut should move the mouse. A photograph
+      tells us where the cable goes. It gives us little evidence about its
+      stiffness or the friction under the mouse.
+    </p>
+
+    <p>
+      We describe the bodies, joints and attachments in OpenUSD. We then use
+      RoboSimStudio to select a <strong>solver recipe</strong> for the combination
+      of objects in the scene. In Newton, a rigid scene with drawers can use
+      MuJoCo. When cables or cloth are present, we can couple MuJoCo for the
+      joints with a Vertex Block Descent (VBD) solver for the flexible parts.
+      A recipe gives us starting parameters. Calibrating them to a particular
+      mouse would require measurements of how it moves under a known pull.
+    </p>
+
+    <ol class="physics-checks" aria-label="Three layers of physics verification">
+      <li>
+        <strong>Before motion</strong>
+        Check collider fit, mass and inertia. Trace each object's support
+        or attachment back to the room and check for initial overlaps.
+      </li>
+      <li>
+        <strong>Under gravity</strong>
+        Run the scene for five seconds. Flag rigid bodies that move over
+        5&nbsp;cm or turn over 10°, and sampled penetrations deeper than 2&nbsp;mm.
+      </li>
+      <li>
+        <strong>Under load</strong>
+        Restart from the original pose. Shake the room horizontally for
+        two seconds at up to 0.3&nbsp;g, then let it settle for one second.
+        Check contacts, attachments and residual motion.
+      </li>
+    </ol>
+
+    <p>
+      <strong>Why test all three?</strong> In one office desk reconstruction,
+      all 57 bodies stayed within our gravity limits, yet Newton flagged
+      31 collider pairs for excessive penetration. An independent geometry
+      check put all 31 below 2&nbsp;mm at the 251 sampled poses. We kept the
+      scene in review because the checks disagreed and neither could rule
+      out a deeper overlap between samples.
     </p>
 
     <figure class="media" id="pottery-studio">
@@ -522,20 +566,12 @@
       </figcaption>
     </figure>
 
-    <h3 id="verification-and-refinement"><span id="5-validation-and-repair">5. Verification and Refinement</span></h3>
+    <h3 id="verification-and-refinement"><span id="5-validation-and-repair">6. Verification and Refinement</span></h3>
 
     <p>
-      How do we know that the simulation environment we have constructed actually
-      works?
-    </p>
-
-    <p>
-      This becomes particularly important when generating environments at scale,
-      where manually inspecting every object and interaction is impractical.
-    </p>
-
-    <p>
-      We define a set of acceptance criteria for simulation-ready environments.
+      A shake test cannot tell us whether a drawer opens fully or a robot
+      can grasp the mouse. We check those interactions separately, alongside
+      visual comparisons from matching camera viewpoints and asset validation.
     </p>
 
     <div class="table-scroll">
@@ -588,16 +624,12 @@
     </div>
 
     <p>
-      When a verification check fails, the system generates structured diagnostic
-      reports identifying the affected objects and the underlying issues. These
-      reports are fed back to the agent for targeted refinement, followed by
-      another round of verification.
-    </p>
-
-    <p>
-      Ultimately, our goal is to enable an agent to <strong>build, simulate,
-      inspect and refine</strong> physically grounded environments with minimal
-      human intervention.
+      <strong>Repair and retest.</strong> In a simple test, a box started
+      10&nbsp;mm above the floor. It settled within the gravity limits, but
+      the support tree caught the gap. The system lowered the box onto its
+      declared support in a separate copy and reran all three checks.
+      The copy passed. Without a clear support or enough contact data,
+      the system leaves the scene for review.
     </p>
 
   </article>
