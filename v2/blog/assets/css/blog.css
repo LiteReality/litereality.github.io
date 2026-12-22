@@ -839,32 +839,77 @@ html.lb-open, html.lb-open body { overflow: hidden; }
   .prose mark { background: none; box-shadow: none; font-weight: 600; }
 }
 
-/* Physics verification, in reading order on narrow screens. */
+/* Whole-scene checks and measured office desk motion. */
 .prose .physics-checks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   margin: 1.5rem 0;
-  gap: 1px;
-  border: 1px solid var(--rule);
-  border-radius: .375rem;
-  overflow: hidden;
-  background: var(--rule);
   list-style: none;
   counter-reset: layer;
 }
 .physics-checks li {
-  margin: 0;
-  padding: 1.1rem;
-  background: var(--bg-sunken);
-  font-size: .91rem;
+  position: relative;
   counter-increment: layer;
+  padding: 1rem 0 0 2.7rem;
+  border-top: 1px solid var(--rule);
 }
 .physics-checks li::before {
   content: counter(layer, decimal-leading-zero);
-  font: .8rem var(--font-mono);
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  font: .85rem/1.6 var(--font-mono);
   background: var(--tag);
   color: var(--tag-fg);
-  padding: .12rem .36rem;
+  padding: .1rem .4rem;
   border-radius: .2rem;
 }
-.physics-checks strong { display: block; margin: .7rem 0 .25rem; font-size: 1rem; }
+.physics-checks strong { display: block; margin-bottom: .5rem; font-size: 1rem; }
+.physics-checks p { font-size: .925rem; }
+.prose h4[id] { scroll-margin-top: 1.5rem; }
+
+.desk-trace {
+  margin: 1.3rem 0;
+  padding: clamp(.7rem, 2vw, 1.25rem);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: .4rem;
+  font-size: .875rem;
+  --shake: #ae4718;
+  --gravity: #056477;
+}
+@media (prefers-color-scheme: dark) {
+  .desk-trace { --shake: #ffae72; --gravity: #74d7e8; }
+}
+.desk-trace .trace-head, .desk-trace output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.trace-head span { margin-left: auto; color: var(--fg-muted); }
+.desk-trace select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  padding: .35rem;
+  border-radius: .25rem;
+}
+.desk-trace svg { display: block; width: 100%; margin: 1rem 0 .25rem; }
+.desk-trace .settling { fill: var(--bg-sunken); }
+.trace-grid { stroke: var(--fg-muted); opacity: .28; }
+.trace-axis { fill: var(--fg-muted); font-size: 14px; }
+.trace-gravity { color: var(--gravity); }
+.trace-shake { color: var(--shake); }
+.desk-trace :is(path, circle):is(.trace-gravity, .trace-shake) { stroke: currentColor; }
+.desk-trace circle { fill: currentColor; }
+.desk-trace input { display: block; width: 90%; margin: 0 2% 0 8%; accent-color: var(--fg); cursor: pointer; }
+.desk-trace output { justify-content: space-between; margin: .75rem 0; font-weight: 600; }
+.desk-trace small { display: block; color: var(--fg-muted); font-size: .8rem; }
+@media (max-width: 580px) {
+  .trace-axis { font-size: 19px; }
+  .trace-head span { width: 100%; }
+  .desk-trace output { font-size: .77rem; }
+  .physics-checks li { padding-left: 0; }
+  .physics-checks strong { padding-left: 2.65rem; }
+}

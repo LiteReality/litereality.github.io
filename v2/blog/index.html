@@ -9,7 +9,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="LiteReality 2.0: Towards Agentic Simulation">
 
-  <link rel="stylesheet" href="assets/css/blog.css?v=9">
+  <link rel="stylesheet" href="assets/css/blog.css?v=10">
   <link rel="stylesheet" href="assets/css/figures.css?v=2">
 </head>
 
@@ -39,8 +39,9 @@
         <a href="#multi-agent">Architecture</a>
         <a href="#inputs">Inputs</a>
         <a href="#relations">Scene graph and support tree</a>
-        <a href="#physics-modes">Physical models</a>
-        <a href="#physics-simulation">RoboSimStudio recipes</a>
+        <a href="#physical-representations">Physical models</a>
+        <a href="#physics-simulation">RoboSimStudio setup</a>
+        <a href="#simulation-recipes">Simulation recipes</a>
         <a href="#physics-verification">Three layers of physics verification</a>
         <a href="#verification-and-refinement">Repair and refinement</a>
       </dd>
@@ -469,46 +470,78 @@
       </figcaption>
     </figure>
 
+    <h4 id="physical-representations">How we represent each physical modality</h4>
+    <p>
+      A duvet and a pillow can share a fabric texture. To simulate a robot
+      lifting the duvet and compressing the pillow, we give the duvet a
+      surface that folds and the pillow a volume that resists compression.
+    </p>
+
     <div class="table-scroll">
-      <table class="method-table" aria-label="Physical modalities and examples">
+      <table class="method-table" aria-labelledby="physical-representations">
         <thead>
           <tr>
             <th scope="col">Physical modality</th>
             <th scope="col">Examples</th>
+            <th scope="col">Representation</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Rigid bodies</th>
-            <td>Furniture, tools and everyday objects</td>
+            <th scope="row">Rigid body</th>
+            <td data-label="Examples">Cups, furniture, tools</td>
+            <td data-label="Representation">Rigid collision geometry</td>
           </tr>
           <tr>
-            <th scope="row">Articulated bodies</th>
-            <td>Cabinets, drawers, doors and appliances</td>
+            <th scope="row">Articulation</th>
+            <td data-label="Examples">Cabinets, drawers, appliances</td>
+            <td data-label="Representation">Links and joints</td>
           </tr>
           <tr>
-            <th scope="row">Elastic rods</th>
-            <td>Wires, cables and ropes</td>
+            <th scope="row">Elastic rod</th>
+            <td data-label="Examples">Cables, ropes, wires</td>
+            <td data-label="Representation">Elastic rod segments</td>
           </tr>
           <tr>
-            <th scope="row">Cloth and fabrics</th>
-            <td>Clothing, towels and curtains</td>
+            <th scope="row">Cloth</th>
+            <td data-label="Examples">Towels, curtains, bedding</td>
+            <td data-label="Representation">Deformable surface</td>
           </tr>
           <tr>
-            <th scope="row">Volumetric deformables</th>
-            <td>Pillows, mattresses and sponges</td>
+            <th scope="row">Soft body</th>
+            <td data-label="Examples">Pillows, sponges</td>
+            <td data-label="Representation">Volumetric deformable mesh</td>
           </tr>
           <tr>
-            <th scope="row">Thin shells</th>
-            <td>Paper, cardboard and thin plastic sheets</td>
+            <th scope="row">Thin shell</th>
+            <td data-label="Examples">Paper, packaging</td>
+            <td data-label="Representation">Flexible shell</td>
           </tr>
           <tr>
-            <th scope="row">Fluids <em>(under development)</em></th>
-            <td>Water and other liquids</td>
+            <th scope="row">Granular</th>
+            <td data-label="Examples">Rice, sand</td>
+            <td data-label="Representation">Particle-based simulation</td>
+          </tr>
+          <tr>
+            <th scope="row">Liquid</th>
+            <td data-label="Examples">Water, oil, honey</td>
+            <td data-label="Representation">SPH or MPM</td>
+          </tr>
+          <tr>
+            <th scope="row">Plastic deformation</th>
+            <td data-label="Examples">Dough, clay</td>
+            <td data-label="Representation">MPM</td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <p>
+      For particle materials, we have tested water with smoothed particle
+      hydrodynamics (SPH) and rice, honey and dough with the material point
+      method (MPM). These are isolated experiments. Whole-room validation
+      for these materials is still in development.
+    </p>
 
     <h3 id="physics-simulation">5. Physics Setup with RoboSimStudio</h3>
 
@@ -535,38 +568,213 @@
       stability checks on all three foam samples.
     </p>
 
+    <h4 id="simulation-recipes">Simulation recipes and task tests</h4>
+    <p>
+      We select a recipe from the physical models present in the scene.
+      The last column lists the tests we want for each task. The whole-scene
+      verifier runs gravity and, where supported, a shake. Joint sweeps run
+      separately. Push, pull, lift, compression and pouring tests need their
+      own setup and success criteria.
+    </p>
+
+    <div class="table-scroll">
+      <table class="method-table" aria-labelledby="simulation-recipes">
+        <thead>
+          <tr>
+            <th scope="col">Recipe</th>
+            <th scope="col">Solver combination</th>
+            <th scope="col">Verification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Rigid tabletop</th>
+            <td data-label="Solver combination">MuJoCo</td>
+            <td data-label="Verification">Gravity, push, shake</td>
+          </tr>
+          <tr>
+            <th scope="row">Articulated kitchen</th>
+            <td data-label="Solver combination">MuJoCo</td>
+            <td data-label="Verification">Gravity, joint sweep, shake</td>
+          </tr>
+          <tr>
+            <th scope="row">Electronics with cables</th>
+            <td data-label="Solver combination">MuJoCo + VBD</td>
+            <td data-label="Verification">Gravity, pull, shake</td>
+          </tr>
+          <tr>
+            <th scope="row">Bedroom</th>
+            <td data-label="Solver combination">VBD + a compatible soft-body solver</td>
+            <td data-label="Verification">Gravity, lift, compression</td>
+          </tr>
+          <tr>
+            <th scope="row">Sponge manipulation</th>
+            <td data-label="Solver combination">MuJoCo + SuperDex</td>
+            <td data-label="Verification">Compression, rebound</td>
+          </tr>
+          <tr>
+            <th scope="row">Liquid pouring</th>
+            <td data-label="Solver combination">Rigid solver + SPH</td>
+            <td data-label="Verification">Leakage, pouring</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      For a cable pull, we would track whether the connector stays attached
+      and whether the mouse moves once the cable is taut. For a pour, we
+      would measure how much liquid reaches the cup and how much escapes
+      through the container walls.
+    </p>
+
     <h4 id="physics-verification">Three layers of physics verification</h4>
     <p>
-      A recipe that works for one object can still fail in a crowded room.
-      LiteReality therefore checks the assembled scene in three stages.
+      We start with the assembled OpenUSD scene, its object inventory and
+      the intended spatial relationships. Each layer answers a different
+      question. We keep the object paths and measurements behind each verdict.
     </p>
 
     <ol class="physics-checks" aria-label="Three layers of physics verification">
       <li>
-        <strong>Structural checks</strong>
-        Check collider fit, mass and inertia. Trace each object's support
-        or attachment back to the room and check for initial overlaps.
+        <strong>Structural checks · Is the starting pose plausible?</strong>
+        <p>
+          We compare neighbouring objects against the scene graph and trace
+          each support path back to the room. A cup can rest on a tray, but
+          the tray still needs a table beneath it. We check each moving
+          part’s collider against its visible bounds, inspect initial overlaps
+          and verify the physical model, mass, centre of mass and inertia.
+        </p>
+        <p>
+          For a concave shape, we can use CoACD to split a loose convex hull
+          into tighter pieces. Missing collision geometry or invalid mass
+          properties block the simulation. An unresolved support blocks
+          acceptance even if the object later settles.
+        </p>
       </li>
       <li>
-        <strong>Gravity test</strong>
-        Run the scene for five seconds. Flag rigid bodies that move over
-        5&nbsp;cm or turn over 10°, and sampled penetrations deeper than 2&nbsp;mm.
+        <strong>Gravity test · Does the room stay at rest?</strong>
+        <p>
+          We run Newton for five seconds under Earth gravity, with no
+          external push. At each observation we compare every moving link
+          to its starting pose. A rigid link fails if it moves more than
+          5&nbsp;cm or rotates more than 10°. For flexible objects we track
+          the centre of mass separately from local bending.
+        </p>
+        <p>
+          We also record which collider pairs penetrate by more than
+          2&nbsp;mm and when each reaches its deepest overlap. On a rigid
+          tabletop the solver typically takes 500 steps per second and we
+          inspect 50 poses per second. A brief event between samples can
+          escape detection.
+        </p>
       </li>
       <li>
-        <strong>Shake test</strong>
-        Restart from the original pose. Shake the room horizontally for
-        two seconds at up to 0.3&nbsp;g, then let it settle for one second.
-        Check contacts, attachments and residual motion.
+        <strong>Shake test · What happens under load?</strong>
+        <p>
+          If the gravity motion check passes, we reset the scene to its
+          original pose. We simulate horizontal room motion at 2&nbsp;Hz
+          for two seconds, peaking at 0.3&nbsp;g, then allow one second to
+          settle. In the room’s reference frame we apply the corresponding
+          inertial force to each body and simulated particle.
+        </p>
+        <p>
+          Sliding during the shake is expected. We check for penetrations
+          and drift at repaired attachment points above 2&nbsp;mm. If an
+          object moves more than 5&nbsp;cm from its position at the start
+          of the final half-second, we flag it for review. A solver that
+          cannot expose the required contacts also leaves the scene in review.
+        </p>
       </li>
     </ol>
 
+    <h4 id="desk-physics">What moved on the office desk?</h4>
     <p>
-      <strong>Why test all three?</strong> In one office desk reconstruction,
-      all 57 bodies stayed within our gravity limits, yet Newton flagged
-      31 collider pairs for excessive penetration. An independent geometry
-      check put all 31 below 2&nbsp;mm at the 251 sampled poses. We kept the
-      scene in review because the checks disagreed and neither could rule
-      out a deeper overlap between samples.
+      One scissor blade rotated by just 0.2° under gravity and by 30.8°
+      during the shake. The angle describes the blade’s orientation in
+      the room. The opening angle between blades is a separate measurement.
+    </p>
+
+    <div class="desk-trace" data-desk-trace hidden>
+      <div class="trace-head">
+        <label for="desk-object">Object</label>
+        <select id="desk-object">
+          <option value="Scissors">Scissor blade</option>
+          <option value="Pen">Pen</option>
+          <option value="Marker">Marker</option>
+        </select>
+        <span>Rotation from the start pose</span>
+      </div>
+      <svg viewBox="0 0 600 220" role="img" aria-labelledby="trace-title trace-desc">
+        <title id="trace-title">Angular displacement in two independent desk tests</title>
+        <desc id="trace-desc">Compare the first three seconds under gravity with two seconds of shaking followed by one second of settling.</desc>
+        <rect class="settling" x="408" y="28" width="180" height="152" />
+        <g class="trace-grid">
+          <path d="M48 28H588 M48 60H588 M48 100H588 M48 140H588 M48 180H588"/>
+          <path d="M408 28V180" stroke-dasharray="4 4"/>
+        </g>
+        <g class="trace-axis">
+          <text x="40" y="65" text-anchor="end">30°</text>
+          <text x="40" y="105" text-anchor="end">20°</text>
+          <text x="40" y="145" text-anchor="end">10°</text>
+          <text x="40" y="185" text-anchor="end">0°</text>
+          <text x="48" y="206">0 s</text>
+          <text x="228" y="206" text-anchor="middle">1 s</text>
+          <text x="408" y="206" text-anchor="middle">2 s</text>
+          <text x="588" y="206" text-anchor="end">3 s</text>
+          <text x="228" y="18" text-anchor="middle">Shake on</text>
+          <text x="498" y="18" text-anchor="middle">Settling</text>
+        </g>
+        <path class="trace-shake" fill="none" stroke-width="3" />
+        <path class="trace-gravity" fill="none" stroke-width="3" stroke-dasharray="7 4" />
+        <line class="trace-cursor" y1="28" y2="180" stroke="currentColor" />
+        <circle class="trace-gravity" r="4.5"/>
+        <circle class="trace-shake" r="4.5"/>
+      </svg>
+      <input type="range" id="desk-time" aria-label="Time since the start of each trial" min="0" max="90" step="1" value="0">
+      <output for="desk-time desk-object"></output>
+      <small>Move the slider to compare the first three seconds of each recording. The dashed line shows gravity alone. The solid line shows the shake test.</small>
+    </div>
+
+    <p>
+      We ran the same three checks across all 57 bodies and 453 colliders.
+      The desk stayed within the gravity motion limits and still failed
+      verification.
+    </p>
+
+    <div class="table-scroll">
+      <table class="method-table" aria-label="Office desk verification results">
+        <thead>
+          <tr>
+            <th scope="col">Layer</th>
+            <th scope="col">Measurement</th>
+            <th scope="col">Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Structure</th>
+            <td data-label="Measurement">All 81 support nodes resolved. We flagged 14 collider fits and lacked alignment targets.</td>
+            <td data-label="Verdict">Needs review</td>
+          </tr>
+          <tr>
+            <th scope="row">Gravity</th>
+            <td data-label="Measurement">Peak drift was 9.1&nbsp;mm and peak rotation was 6.4°. Newton flagged 31 collider pairs.</td>
+            <td data-label="Verdict">Motion passed. Contacts failed.</td>
+          </tr>
+          <tr>
+            <th scope="row">Shake</th>
+            <td data-label="Measurement">Peak movement in the final half-second was 0.31&nbsp;mm. Newton flagged 31 collider pairs during the trial.</td>
+            <td data-label="Verdict">Settling passed. Contacts failed.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      An independent geometry check put all 31 pairs below 2&nbsp;mm at
+      the 251 sampled gravity poses. We kept the contact failure open because
+      the two measurements disagreed.
     </p>
 
     <figure class="media" id="pottery-studio">
@@ -639,13 +847,19 @@
       </table>
     </div>
 
+    <h4 id="repair-retest">Repair and retest</h4>
     <p>
-      <strong>Repair and retest.</strong> In a simple test, a box started
+      The verifier makes one targeted repair attempt when the evidence
+      supports a correction. It writes a separate candidate, repeats all
+      three layers and keeps the change only if every physics check passes.
+      The original scene and both reports remain available for comparison.
+    </p>
+    <p>
+      In a simple test, a box started
       10&nbsp;mm above the floor. It settled within the gravity limits, but
       the support tree caught the gap. The system lowered the box onto its
-      declared support in a separate copy and reran all three checks.
-      The copy passed. Without a clear support or enough contact data,
-      the system leaves the scene for review.
+      declared support. The repaired copy passed. Without a clear support,
+      we leave the object in place for review.
     </p>
 
   </article>
@@ -655,5 +869,6 @@
   </footer>
 
   <script src="assets/js/blog.js?v=2"></script>
+  <script src="assets/js/desk-trace.js"></script>
 </body>
 </html>
