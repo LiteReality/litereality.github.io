@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LiteReality 2.0: Towards Agentic Simulation</title>
+  <meta name="description" content="LiteReality 2.0 is a unified framework for agentic Real2Sim.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/logo.png?v=2" type="image/png">
+  <style>
+    /* Keep the Agent page's typography and colors local to this draft. */
+    :root {
+      --paper: #f6f6f6;
+      --ink: #111;
+      --ink-2: #585858;
+      --line: #e4e4e4;
+      --blue: #0c8ce9;
+      --blue-2: #0b76be;
+      --mono: "SF Mono", Consolas, "Liberation Mono", ui-monospace, Menlo, monospace;
+      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px }
+    #nav {
+      position: fixed;
+      z-index: 1;
+      inset: 0 0 auto;
+      height: 58px;
+      background: rgb(246 246 246 / 85%);
+      backdrop-filter: blur(12px);
+    }
+    .nav-in, .brand { display: flex; align-items: center }
+    .nav-in { height: 100%; justify-content: space-between }
+    .brand {
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: inherit;
+      text-decoration: none;
+    }
+    .version { color: var(--blue) }
+    .draft { color: var(--ink-2); font: 12px var(--mono) }
+    .hero {
+      padding: 132px 0 0;
+      background: linear-gradient(180deg, #fff, var(--paper));
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 6.4vw, 74px);
+      font-weight: 800;
+      letter-spacing: -.035em;
+      line-height: .98;
+    }
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .25em;
+    }
+    .hero-logo { width: 1.1em; height: 1.1em; object-fit: contain }
+    .subtitle {
+      display: block;
+      margin-top: 18px;
+      font-size: clamp(17px, 2.2vw, 22px);
+      font-weight: 600;
+      letter-spacing: -.015em;
+      line-height: 1.32;
+      text-wrap: balance;
+    }
+    .authors {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px clamp(12px, 2.2vw, 22px);
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--ink-2);
+      font: 13px/1.6 var(--mono);
+    }
+    .authors li { white-space: nowrap; color: var(--ink) }
+    .authors a { color: inherit; text-decoration-color: #aebbc5; text-underline-offset: 3px }
+    .authors a:hover, .authors a:focus-visible { color: var(--blue-2); text-decoration-color: currentColor }
+    .authors sup, .affiliations sup { font: 600 11px/1 var(--mono); color: var(--blue-2) }
+    .authors sup { margin-left: 2px }
+    .affiliations > span { display: inline-flex; align-items: flex-start; gap: 5px }
+    .affiliations sup { margin-top: -3px }
+    .affiliations {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(25px, 4vw, 42px);
+      margin-top: 26px;
+    }
+    .roblox { display: flex; align-items: center; gap: 7px; font-size: 22px; font-weight: 700; letter-spacing: -.04em }
+    .resources {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 30px auto 0;
+    }
+    .resources a, .resources button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 24px;
+      background: #222326;
+      color: white;
+      font: 500 14px var(--sans);
+      text-decoration: none;
+    }
+    .resources a:hover, .resources a:focus-visible { background: var(--blue-2) }
+    .resources button:disabled {
+      background: #e8e9eb;
+      color: var(--ink-2);
+      opacity: 1;
+      cursor: not-allowed;
+    }
+    .resources svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #resource-note { margin: 9px 0 0; color: var(--ink-2); font-size: 12px }
+    main.wrap { max-width: 848px; padding-bottom: 64px }
+    section { padding: 42px 0; scroll-margin-top: 58px }
+    section + section { border-top: 1px solid var(--line) }
+    h2 {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 0 0 20px;
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: -.025em;
+      line-height: 1.2;
+    }
+    h2::before {
+      content: attr(data-number);
+      color: var(--blue-2);
+      font: 13px var(--mono);
+      letter-spacing: .06em;
+    }
+    #stage {
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      background: #111;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+    video { width: 100%; height: 100%; object-fit: contain }
+    #empty { text-align: center; color: #ccc; margin: 0 }
+    #empty strong { display: block; color: #fff; font-size: 20px; margin-bottom: 4px }
+    .selector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .clip-info { display: grid; gap: 3px }
+    #clip-title { font: 600 16px/1.35 var(--sans); letter-spacing: -.02em }
+    #slot-note { font-size: 12px; color: var(--ink-2) }
+    #slots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: clamp(5px, 1vw, 10px);
+    }
+    #slots button {
+      display: grid;
+      place-items: center;
+      width: clamp(34px, 5.5vw, 42px);
+      aspect-ratio: 1;
+      padding: 0;
+      background: #fff;
+      color: var(--blue-2);
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      font: 500 13px var(--mono);
+      cursor: pointer;
+    }
+    #slots .placeholder { border-color: #d8dadd; color: var(--ink-2); background: transparent }
+    #slots button:hover { border-color: var(--blue-2); color: var(--blue-2); background: #fff }
+    #slots button[aria-pressed="true"] { color: white; background: var(--ink); border-color: var(--ink) }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+    #how a { color: var(--blue-2); text-underline-offset: 3px }
+    .summary p { margin: 0; color: var(--ink-2); font-size: 17px; text-wrap: pretty }
+    .summary strong { color: var(--ink); font-weight: 600 }
+    .summary h3, .pending strong { color: var(--blue-2); font: 600 13px var(--mono) }
+    .summary h3 { margin: 0 0 10px }
+    .pending p { margin: 0; color: var(--ink-2); text-wrap: pretty }
+    .pending strong { display: inline-block; margin-right: 12px; color: var(--ink-2) }
+    .targets { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px }
+    .targets th, .targets td { padding: 8px 0; border-bottom: 1px solid var(--line); text-align: left }
+    .targets th { font-weight: 500 }
+    .targets thead th { font-size: 13px; color: var(--ink-2) }
+    .targets tr > :last-child { text-align: right }
+    .targets td { font: 14px var(--mono); font-variant-numeric: tabular-nums }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      overflow: hidden;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .steps li { padding: 20px; background: white }
+    .steps h3 { margin: 0 0 10px; font: 600 16px/1.4 var(--sans); color: var(--ink); letter-spacing: -.015em }
+    .steps p { font-size: 14px; line-height: 1.55 }
+    @media (max-width: 700px) { .steps { grid-template-columns: 1fr } }
+    @media (max-width: 560px) {
+      .hero { padding-top: 100px }
+      h1 { font-size: min(36px, 11vw) }
+      .wrap { padding: 0 16px }
+      .affiliations { display: grid; grid-template-columns: auto auto; justify-items: center; gap: 22px 16px }
+      .affiliations > span:first-child img { width: min(154px, 43vw) }
+      section { padding: 32px 0 }
+      .summary p { font-size: 16px }
+    }
+    @media (max-width: 600px) {
+      .selector { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px }
+      .clip-info { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap }
+      #slots { justify-items: center }
+      #slots button { width: min(100%, 42px); font-size: 12px }
+    }
+    @media (max-width: 490px) {
+      .resources { display: grid; grid-template-columns: repeat(2, 1fr); max-width: 272px }
+    }
+    @media (max-width: 375px) {
+      #slots { grid-template-columns: repeat(5, 1fr); gap: 8px }
+    }
+  </style>
+</head>
+<body id="top">
+  <nav id="nav" aria-label="Main">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top">
+        <img src="assets/logo.png" width="24" height="24" alt="">
+        <span>LiteReality <span class="version">2.0</span></span>
+      </a>
+      <span class="draft">Draft</span>
+    </div>
+  </nav>
+  <header class="hero">
+    <div class="wrap">
+      <h1><span class="hero-title-row"><img class="hero-logo" src="assets/logo.png" alt=""><span>LiteReality <span class="version">2.0</span>:</span></span> <span class="subtitle">Towards Agentic Simulation</span></h1>
+      <ul class="authors" aria-label="Authors">
+        <li><a href="https://zheninghuang.github.io/" target="_blank" rel="noopener noreferrer">Zhening Huang</a><sup aria-label="Cambridge">1</sup></li>
+        <li><a href="https://zhanghe3z.github.io/" target="_blank" rel="noopener noreferrer">Shangzhan Zhang</a><sup aria-label="Oxford">2</sup></li>
+        <li><a href="https://muelea.github.io/" target="_blank" rel="noopener noreferrer">Lea Wilken</a><sup aria-label="Meta">3</sup></li>
+        <li><a href="https://www.elliottwu.com/" target="_blank" rel="noopener noreferrer">Shangzhe Wu</a><sup aria-label="Cambridge">1</sup></li>
+        <li><a href="https://yiconghong.github.io/" target="_blank" rel="noopener noreferrer">Yicong Hong</a><sup aria-label="Roblox">4</sup></li>
+      </ul>
+      <div class="affiliations" role="group" aria-label="Affiliations">
+        <span><sup>1</sup><img src="assets/cambridge.svg" width="154" alt="University of Cambridge"></span>
+        <span><sup>2</sup><img src="assets/oxford.png" width="66" height="66" alt="University of Oxford"></span>
+        <span><sup>3</sup><img src="assets/meta.svg" width="100" alt="Meta"></span>
+        <span><sup>4</sup><span class="roblox"><img src="assets/roblox.svg" width="24" height="24" alt="">Roblox</span></span>
+      </div>
+      <div class="resources" role="group" aria-label="Project resources" aria-describedby="resource-note">
+        <a href="https://github.com/LiteReality/LiteReality-Agent/" target="_blank" rel="noopener noreferrer" title="LiteReality-Agent on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+          Code
+        </a>
+        <button type="button" disabled aria-describedby="resource-note" title="Paper coming soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6"/></svg>
+          Paper
+        </button>
+        <button type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M17.5 3.5a2.12 2.12 0 0 1 3 3L11 16l-4 1 1-4z"/></svg>
+          Blog
+        </button>
+        <button type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5.5L21 21h-5.5L3 3ZM20 3l-7.1 8.1M11 13l-7 8"/></svg>
+          Twitter
+        </button>
+      </div>
+      <p id="resource-note">Paper coming soon</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="teasers" aria-labelledby="teaser-title">
+      <h2 id="teaser-title" data-number="01">Teaser Results</h2>
+      <div id="stage">
+        <video controls playsinline muted preload="auto" src="assets/videos/pottery-studio.mp4" aria-label="Pottery Studio"></video>
+        <p id="empty" hidden><strong></strong>No video has been added yet.</p>
+      </div>
+      <div class="selector">
+        <div class="clip-info">
+          <span id="clip-title" aria-live="polite">Pottery Studio</span>
+          <span id="slot-note"></span>
+        </div>
+        <div id="slots" role="group" aria-label="Select a teaser video" aria-describedby="slot-note"></div>
+      </div>
+    </section>
+    <section id="abstract" class="summary" aria-labelledby="abstract-title">
+      <h2 id="abstract-title" data-number="02">Abstract</h2>
+      <h3>TL;DR</h3>
+      <p><strong>LiteReality 2.0 is a unified framework for agentic Real2Sim.</strong> It turns single images, sparse multi-view images, videos, egocentric footage, 360° panoramas, 3D Gaussian splats or 3D meshes into visually faithful simulation environments for robot training and evaluation. Built on OpenUSD, Newton and NVIDIA Isaac Sim, it supports rigid bodies, articulated objects, soft bodies, cables, fibers and cloth. Fluid support is under development. Our goal is to provide open-source infrastructure for reliable agentic Real2Sim at scale.</p>
+    </section>
+    <section id="galleries" class="pending">
+      <h2 data-number="03">Interactive Galleries</h2>
+      <p><strong>Placeholder</strong>Awaiting interactive examples. The counts below are planning targets.</p>
+      <table class="targets" aria-label="Planned interactive gallery examples">
+        <thead><tr><th scope="col">Input type</th><th scope="col">Target examples</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Single images</th><td>10</td></tr>
+          <tr><th scope="row">Videos</th><td>10</td></tr>
+          <tr><th scope="row">Panoramas</th><td>5</td></tr>
+          <tr><th scope="row">Egocentric videos</th><td>5</td></tr>
+          <tr><th scope="row">3D meshes</th><td>10</td></tr>
+          <tr><th scope="row">Gaussian splatting</th><td>5</td></tr>
+        </tbody>
+      </table>
+      <p>We plan to feature the 10 best examples in an interactive viewer. The viewer is not yet available.</p>
+    </section>
+    <section id="how" class="summary">
+      <h2 data-number="04">How We Built It</h2>
+      <p>The source photo in <a href="#teasers">Pottery Studio</a> shows where the bowls sit on the table. What happens if a robot nudges one? To simulate that interaction, we need both the geometry of the scene and the physical properties of the objects.</p>
+      <ol class="steps">
+        <li>
+          <h3>Start with a real scene</h3>
+          <p>We can start from a single photo, multiple views, video or a panorama. A 3D mesh or Gaussian splat can also serve as the input.</p>
+        </li>
+        <li>
+          <h3>Build the scene in 3D</h3>
+          <p>We use OpenUSD to represent the scene and its objects in 3D, preserving the layout and appearance of the original space.</p>
+        </li>
+        <li>
+          <h3>Simulate interactions</h3>
+          <p>We use Newton and NVIDIA Isaac Sim to model how objects move and interact. The resulting environment supports robot training and evaluation.</p>
+        </li>
+      </ol>
+    </section>
+    <section id="modalities" class="pending">
+      <h2 data-number="05">Physical Modalities</h2>
+      <p><strong>Placeholder</strong>Planned topics include cables, sponges, beds, cloth, rigid bodies and robot manipulation. Explanations and demos are pending.</p>
+    </section>
+    <section id="applications" class="pending">
+      <h2 data-number="06">Applications</h2>
+      <p><strong>Placeholder</strong>We’re exploring three ways to use reconstructed rooms for robotics. Demos and other LiteReality Agent examples are pending.</p>
+      <ul class="steps">
+        <li>
+          <h3>Teleoperation replay at scale</h3>
+          <p>Replay recorded teleoperation commands in simulated copies of the original rooms. Across many demonstrations, compare the robot’s simulated movements with the recorded ones.</p>
+        </li>
+        <li>
+          <h3>Real-to-sim-to-real training</h3>
+          <p>Reconstruct a real room, train a robot policy in simulation, then test that policy on a physical robot in the same room.</p>
+        </li>
+        <li>
+          <h3>Policy evaluation</h3>
+          <p>Compare robot policies on the same task from identical starting conditions. Then move an object, such as a bowl on a table, and check which policies still succeed.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    const player = document.querySelector('#stage video');
+    const empty = document.querySelector('#empty');
+    const slots = document.querySelector('#slots');
+    const clipTitle = document.querySelector('#clip-title');
+    const slotCount = 10;
+    const slotNumber = n => String(n).padStart(2, '0');
+    // Add future clips by slot number with a title and a local src. Unassigned slots stay empty.
+    const clips = {
+      1: { title: player.getAttribute('aria-label'), src: player.getAttribute('src') }
+    };
+    const missing = Array.from({length: slotCount}, (_, i) => i + 1).filter(n => !clips[n]);
+    if (missing.length) {
+      const contiguous = missing.at(-1) - missing[0] === missing.length - 1;
+      const range = contiguous && missing.length > 1
+        ? slotNumber(missing[0]) + '–' + slotNumber(missing.at(-1))
+        : missing.map(slotNumber).join(', ');
+      document.querySelector('#slot-note').textContent = range + (missing.length === 1 ? ' · Placeholder' : ' · Placeholders');
+    }
+
+    function selectSlot(number) {
+      const clip = clips[number];
+      clipTitle.textContent = clip?.title ?? 'Slot ' + slotNumber(number);
+      player.pause();
+      player.hidden = !clip;
+      empty.hidden = Boolean(clip);
+      if (clip) {
+        player.src = clip.src;
+        player.setAttribute('aria-label', clip.title);
+      } else {
+        player.removeAttribute('src');
+        player.removeAttribute('aria-label');
+        empty.querySelector('strong').textContent = 'Slot ' + number + ' · Placeholder';
+      }
+      player.load();
+      for (const button of slots.children) {
+        button.setAttribute('aria-pressed', button.value === String(number));
+      }
+    }
+
+    document.querySelector('#how a').addEventListener('click', () => selectSlot(1));
+
+    for (let number = 1; number <= slotCount; number++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = number;
+      button.setAttribute('aria-controls', 'stage');
+      button.setAttribute('aria-pressed', number === 1);
+      button.classList.toggle('placeholder', !clips[number]);
+      button.textContent = slotNumber(number);
+      button.title = clips[number]?.title ?? 'Placeholder';
+      button.setAttribute('aria-label', button.textContent + ' ' + button.title);
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') !== 'true') selectSlot(number);
+      });
+      slots.append(button);
+    }
+  </script>
+</body>
+</html>
